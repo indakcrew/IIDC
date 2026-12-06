@@ -8,3 +8,22 @@
     if(e.target.tagName==='A'){n.classList.remove('open');b.setAttribute('aria-expanded','false');}
   });
 })();
+
+(function(){
+  var links = document.querySelectorAll('.gnav a');
+  function mark(){
+    var file = location.pathname.split('/').pop() || 'index.html';
+    var best = null, fallback = null;
+    links.forEach(function(a){
+      a.removeAttribute('aria-current');
+      var u = new URL(a.getAttribute('href'), location.href);
+      var f = u.pathname.split('/').pop() || 'index.html';
+      if (f !== file) return;
+      if (u.hash && u.hash === location.hash) best = a;
+      if (!fallback && (u.hash === '' || u.hash === '#home')) fallback = a;
+    });
+    (best || fallback || links[0]).setAttribute('aria-current', 'page');
+  }
+  mark();
+  window.addEventListener('hashchange', mark);
+})();
