@@ -27,3 +27,20 @@
   mark();
   window.addEventListener('hashchange', mark);
 })();
+
+(function(){
+  if (!('IntersectionObserver' in window)) return;
+  var targets = document.querySelectorAll('h2, .greeting > *, .news-grid li, .more, .day, .schedule-note, .access > *');
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting){
+        en.target.classList.add('show');
+        io.unobserve(en.target);
+      }
+    });
+  }, {threshold:0.15});
+  targets.forEach(function(el){
+    el.classList.add('fade');
+    io.observe(el);
+  });
+})();

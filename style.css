@@ -521,3 +521,67 @@ h2::after{
     font-size:12px;
     color:var(--muted)
 }
+
+
+html{
+    scroll-behavior:smooth
+}
+
+@media (prefers-reduced-motion:reduce){
+    html{
+        scroll-behavior:auto
+    }
+}
+
+/* フェード */
+.fade{
+    opacity:0;
+    transform:translateY(16px);
+    transition:opacity .8s ease,transform .8s ease
+}
+.fade.show{
+    opacity:1;
+    transform:none
+}
+@media (prefers-reduced-motion:reduce){
+    .fade{
+        opacity:1;
+        transform:none;
+        transition:none
+    }
+}
+
+/* heroフェード有効化 */
+.hero-copy > *{
+    animation:hero-in 1s ease both
+}
+.hero-copy > *:nth-child(2){
+    animation-delay:.12s
+}
+.hero-copy > *:nth-child(3){
+    animation-delay:.24s
+}
+.hero-copy > *:nth-child(4){
+    animation-delay:.36s
+}
+.hero-copy > *:nth-child(5){
+    animation-delay:.48s
+}
+.hero-copy > *:nth-child(6){
+    animation-delay:.6s
+}
+@keyframes hero-in{
+    from{
+        opacity:0;
+        transform:translateY(16px)
+    }
+    to{
+        opacity:1;
+        transform:none
+    }
+}
+@media (prefers-reduced-motion:reduce){
+    .hero-copy > *{
+        animation:none
+    }
+}
