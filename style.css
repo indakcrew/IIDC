@@ -241,6 +241,11 @@ h2::after{
     margin:0;
     padding:0
 }
+@media (max-width:600px){
+    .news-grid{
+        grid-template-columns:minmax(0,1fr)
+    }
+}
 .news-grid .thumb{
     aspect-ratio:3/2;
     background:var(--line);
