@@ -250,7 +250,7 @@ h2::after{
 }
 
 /* about */
-#about-photo img{
+/* #about-photo img{
     aspect-ratio:2/1;
     background:var(--line);
     border-radius:4px;
@@ -262,6 +262,15 @@ h2::after{
   width: 100%;
   height: 100%;
   object-fit: cover;
+} */
+
+/* about */
+#about-photo img{
+    display:block;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    border-radius:4px
 }
 
 /* news */
