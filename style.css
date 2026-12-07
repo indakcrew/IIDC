@@ -462,7 +462,7 @@ h2::after{
     .menu-btn{
         display:block
     }
-    .gnav{
+    /* .gnav{
         position:absolute;
         left:0;
         right:0;
@@ -473,7 +473,26 @@ h2::after{
     }
     .gnav.open{
         display:block
+    } */
+
+    .gnav{
+        position:fixed;
+        top:calc(61px + env(safe-area-inset-top,0px));
+        right:0;
+        bottom:0;
+        width:min(80vw,320px);
+        background:var(--surface);
+        border-left:1px solid var(--line);
+        transform:translateX(100%);
+        visibility:hidden;
+        transition:transform .3s ease,visibility 0s .3s
     }
+    .gnav.open{
+        transform:none;
+        visibility:visible;
+        transition:transform .3s ease
+    }
+
     .gnav ul{
         flex-direction:column;
         padding:8px max(16px,env(safe-area-inset-left,0px))
