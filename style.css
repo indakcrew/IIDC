@@ -250,29 +250,16 @@ h2::after{
 }
 
 /* about */
-/* #about-photo img{
+#about-photo img{
     aspect-ratio:2/1;
     background:var(--line);
     border-radius:4px;
-    margin-bottom:10px
+
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
-
-#about-photo img{
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-} */
-
-/* about */
-#about-photo img{
-    display:block;
-    width:100%;
-    height:100%;
-    object-fit:cover;
-    border-radius:4px
-}
-
 /* news */
 .news-grid{
     display:grid;
