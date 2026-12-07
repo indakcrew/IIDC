@@ -536,7 +536,7 @@ h2::after{
 .schedule .day h3{
     font:700 14px/1 var(--f-display);
     letter-spacing:.16em;
-    color:var(--accent);
+    color:var(--ink);
     margin:0 0 12px
 }
 .schedule .day ul{
