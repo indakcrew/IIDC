@@ -143,8 +143,18 @@
     capEl.textContent = p.caption || '';
     capEl.hidden = !p.caption;
 
+    // 「← NEWS」は来たページに戻す（ALLから来たらALL、月から来たらその月。それ以外はALL）
     var back = box.querySelector('[data-post-back]');
-    if (back) back.href = 'news.html?ym=' + p.event_date.slice(0, 7) + '#news';
+    if (back) {
+      var href = 'news.html#news';
+      try {
+        var ref = new URL(document.referrer);
+        if (ref.origin === location.origin && /\/news\.html$/.test(ref.pathname)) {
+          href = 'news.html' + ref.search + '#news';
+        }
+      } catch (_) {}
+      back.href = href;
+    }
 
     gallery.innerHTML = '';
     gallery.removeAttribute('aria-busy');
