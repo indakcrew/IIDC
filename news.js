@@ -108,14 +108,14 @@
     var capEl = box.querySelector('[data-post-caption]');
     var gallery = box.querySelector('[data-post-gallery]');
     var id = param('id');
-    if (!id || !UUID.test(id)) { message(gallery, '投稿が見つかりません'); return; }
+    if (!id || !UUID.test(id)) { message(gallery, 'Post not found.'); return; }
 
     var res = await sb.from('posts')
       .select('id,title,event_date,caption,photos(id,storage_path,alt,sort_order)')
       .eq('id', id)
       .order('sort_order', { ascending: true, referencedTable: 'photos' })
       .maybeSingle();
-    if (res.error || !res.data) { message(gallery, '投稿が見つかりません'); return; }
+    if (res.error || !res.data) { message(gallery, 'Post not found.'); return; }
 
     var p = res.data;
     document.title = p.title + ' | IIDC';
@@ -129,7 +129,7 @@
     if (back) back.href = 'news.html?ym=' + p.event_date.slice(0, 7) + '#news';
 
     gallery.innerHTML = '';
-    if (!p.photos.length) { message(gallery, '写真はありません'); return; }
+    if (!p.photos.length) { message(gallery, 'No photos yet.'); return; }
     p.photos.forEach(function(ph){
       var li = document.createElement('li');
       var a = document.createElement('a');
