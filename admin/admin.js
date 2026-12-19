@@ -84,27 +84,73 @@
   }
 
   // ---------- 画像を縮小して JPEG に ----------
+  // ファイルの先頭を見て、本当の形式を調べる（拡張子は当てにならない）
+  async function sniff(file){
+    var b = new Uint8Array(await file.slice(0, 32).arrayBuffer());
+    if (!b.length) return 'empty';
+    var s = String.fromCharCode.apply(null, b);
+    if (b[0] === 0xFF && b[1] === 0xD8) return 'jpeg';
+    if (b[0] === 0x89 && s.slice(1, 4) === 'PNG') return 'png';
+    if (s.slice(0, 4) === 'RIFF' && s.slice(8, 12) === 'WEBP') return 'webp';
+    if (s.slice(0, 3) === 'GIF') return 'gif';
+    if (s.slice(4, 8) === 'ftyp') {
+      var brand = s.slice(8, 12);
+      if (/^avi[fs]/.test(brand)) return 'avif';
+      if (/^(hei[cxms]|hev[cxms]|mif1|msf1)/.test(brand)) return 'heic';
+      return 'ftyp-' + brand.trim();
+    }
+    return 'unknown';
+  }
   function loadImage(file){
     return new Promise(function(resolve, reject){
       var url = URL.createObjectURL(file);
       var img = new Image();
       img.onload = function(){ URL.revokeObjectURL(url); resolve(img); };
-      img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('Unsupported image format')); };
+      img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('decode')); };
       img.src = url;
     });
   }
+  // 1つ目の方法で開けなければ、別の方法でも試す
+  async function decode(file){
+    try { return await loadImage(file); } catch (_) {}
+    if (window.createImageBitmap) {
+      try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (_) {}
+      try { return await createImageBitmap(file); } catch (_) {}
+    }
+    return null;
+  }
+  function mb(n){ return (n / 1048576).toFixed(1) + 'MB'; }
+
   async function toJpeg(file){
-    var img = await loadImage(file);
-    var w = img.naturalWidth, h = img.naturalHeight;
-    var s = Math.min(1, MAX_SIDE / Math.max(w, h));
-    w = Math.round(w * s); h = Math.round(h * s);
+    var kind = await sniff(file);
+    if (kind === 'empty') {
+      throw new Error('The file is empty. If it is only in the cloud (Google Photos etc.), download it to the phone first.');
+    }
+    if (kind === 'heic') {
+      throw new Error('This photo is HEIC, not JPEG (even if the name ends in .jpg). Turn off "High efficiency pictures" in the camera settings, or share/save it as JPEG first.');
+    }
+    if (kind === 'avif') {
+      throw new Error('This photo is AVIF, not JPEG. Save it as JPEG first.');
+    }
+
+    var img = await decode(file);
+    if (!img) {
+      // ブラウザで開けなくても、JPEG/PNG で 5MB 以下ならそのまま送る（サーバーで検査・位置情報削除）
+      if ((kind === 'jpeg' || kind === 'png') && file.size <= 5 * 1024 * 1024) return file;
+      throw new Error('Could not open this image (type: ' + kind + ', ' + mb(file.size) + '). It may be too large for this device.');
+    }
+
+    var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    var sc = Math.min(1, MAX_SIDE / Math.max(w, h));
+    w = Math.round(w * sc); h = Math.round(h * sc);
     var c = document.createElement('canvas');
     c.width = w; c.height = h;
     var ctx = c.getContext('2d');
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
     ctx.drawImage(img, 0, 0, w, h);
+    if (img.close) img.close();
     var blob = await new Promise(function(r){ c.toBlob(r, 'image/jpeg', 0.85); });
-    if (!blob) throw new Error('Could not convert the image');
+    if (!blob) throw new Error('Could not convert the image.');
     return blob;
   }
 
