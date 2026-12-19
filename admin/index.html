@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>IIDC 管理画面</title>
+<title>IIDC Admin</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="admin.css">
@@ -23,13 +23,13 @@
     <div class="wrap">
       <h2>LOGIN</h2>
       <form id="login-form" class="admin-form admin-login">
-        <label>メールアドレス
+        <label>Email
           <input type="email" name="email" autocomplete="username" required>
         </label>
-        <label>パスワード
+        <label>Password
           <input type="password" name="password" autocomplete="current-password" required>
         </label>
-        <button class="btn" type="submit">ログイン</button>
+        <button class="btn" type="submit">Sign in</button>
         <p class="form-msg" id="login-msg" role="status"></p>
       </form>
     </div>
@@ -40,29 +40,29 @@
     <div class="wrap">
       <h2>NEW POST</h2>
       <form id="create-form" class="admin-form">
-        <label>タイトル <em>必須</em>
-          <input type="text" name="title" maxlength="100" required placeholder="例：29th Philippine Festival Tokyo">
+        <label>Title <em>Required</em>
+          <input type="text" name="title" maxlength="100" required placeholder="e.g. 29th Philippine Festival Tokyo">
         </label>
-        <label>日付 <em>必須</em>
+        <label>Date <em>Required</em>
           <input type="date" name="event_date" required>
-          <small>この日付の「年月」で NEWS のアーカイブに分類されます</small>
+          <small>Posts are grouped in the NEWS archive by this month.</small>
         </label>
-        <label>説明 <span>任意</span>
+        <label>Description <span>Optional</span>
           <textarea name="caption" maxlength="1000" rows="3"></textarea>
         </label>
-        <label>写真の代替テキスト <span>任意</span>
-          <input type="text" name="alt" maxlength="150" placeholder="空欄ならタイトルを使用">
+        <label>Alt text <span>Optional</span>
+          <input type="text" name="alt" maxlength="150" placeholder="Uses the title if left blank">
         </label>
-        <label>写真 <em>必須・複数可</em>
+        <label>Photos <em>Required · multiple OK</em>
           <input type="file" name="files" accept="image/*" multiple required>
-          <small>選んだ順に並びます（1枚目がカバー）。長辺2048pxに縮小して送信、位置情報などはサーバー側で削除されます</small>
+          <small>Photos keep the order you select them (the first one is the cover). They are resized to 2048px, and location data is removed on the server.</small>
         </label>
         <ul class="admin-preview" data-preview></ul>
         <div class="admin-actions">
-          <button class="btn" type="submit">投稿する</button>
-          <button class="btn btn-ghost" type="button" id="create-clear">入力をクリア</button>
+          <button class="btn" type="submit">Post</button>
+          <button class="btn btn-ghost" type="button" id="create-clear">Clear form</button>
         </div>
-        <small class="admin-note-inline">投稿後もタイトル・日付・説明は残ります。別の出来事を投稿するときは「入力をクリア」を押してください</small>
+        <small class="admin-note-inline">Title, date and description stay after posting. Press "Clear form" before posting a different event.</small>
         <p class="form-msg" id="create-msg" role="status"></p>
       </form>
     </div>
@@ -73,34 +73,34 @@
     <div class="wrap">
       <h2>EDIT</h2>
       <form id="edit-form" class="admin-form">
-        <label>タイトル <em>必須</em>
+        <label>Title <em>Required</em>
           <input type="text" name="title" maxlength="100" required>
         </label>
-        <label>日付 <em>必須</em>
+        <label>Date <em>Required</em>
           <input type="date" name="event_date" required>
         </label>
-        <label>説明 <span>任意</span>
+        <label>Description <span>Optional</span>
           <textarea name="caption" maxlength="1000" rows="3"></textarea>
         </label>
         <div class="admin-actions">
-          <button class="btn" type="submit">保存</button>
-          <button class="btn btn-ghost" type="button" id="edit-close">閉じる</button>
+          <button class="btn" type="submit">Save</button>
+          <button class="btn btn-ghost" type="button" id="edit-close">Close</button>
         </div>
         <p class="form-msg" id="edit-msg" role="status"></p>
       </form>
 
-      <h3 class="admin-month">写真の並び順 <small>（左上が1枚目・カバー）</small></h3>
+      <h3 class="admin-month">PHOTO ORDER <small>(top left is the cover)</small></h3>
       <ul class="admin-photos" id="edit-photos"></ul>
 
       <form id="add-form" class="admin-form admin-add">
-        <label>写真を追加 <span>複数可</span>
+        <label>Add photos <span>Multiple OK</span>
           <input type="file" name="files" accept="image/*" multiple required>
         </label>
-        <label>代替テキスト <span>任意</span>
-          <input type="text" name="alt" maxlength="150" placeholder="空欄ならタイトルを使用">
+        <label>Alt text <span>Optional</span>
+          <input type="text" name="alt" maxlength="150" placeholder="Uses the title if left blank">
         </label>
         <ul class="admin-preview" data-preview></ul>
-        <button class="btn" type="submit">追加</button>
+        <button class="btn" type="submit">Add</button>
         <p class="form-msg" id="add-msg" role="status"></p>
       </form>
     </div>
@@ -110,7 +110,7 @@
   <section id="list-view" hidden style="padding-top:0">
     <div class="wrap">
       <h2>POSTS</h2>
-      <p class="admin-note">↑↓ で NEWS に表示する順番を変えられます（上ほど先に表示）</p>
+      <p class="admin-note">Use ↑↓ to change the order on NEWS (top shows first).</p>
       <ul class="admin-list" id="post-list"></ul>
     </div>
   </section>

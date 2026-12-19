@@ -54,10 +54,10 @@
   $('login-form').addEventListener('submit', async function(e){
     e.preventDefault();
     var msg = $('login-msg');
-    setMsg(msg, 'ログイン中…');
+    setMsg(msg, 'Signing in…');
     var res = await sb.auth.signInWithPassword({ email: this.email.value.trim(), password: this.password.value });
     this.password.value = '';
-    setMsg(msg, res.error ? 'メールアドレスかパスワードが違います' : '', !!res.error);
+    setMsg(msg, res.error ? 'Incorrect email or password.' : '', !!res.error);
   });
   $('logout-btn').addEventListener('click', function(){ sb.auth.signOut(); });
 
@@ -89,7 +89,7 @@
       var url = URL.createObjectURL(file);
       var img = new Image();
       img.onload = function(){ URL.revokeObjectURL(url); resolve(img); };
-      img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('読み込めない形式です')); };
+      img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('Unsupported image format')); };
       img.src = url;
     });
   }
@@ -104,7 +104,7 @@
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
     ctx.drawImage(img, 0, 0, w, h);
     var blob = await new Promise(function(r){ c.toBlob(r, 'image/jpeg', 0.85); });
-    if (!blob) throw new Error('変換に失敗しました');
+    if (!blob) throw new Error('Could not convert the image');
     return blob;
   }
 
@@ -112,7 +112,7 @@
   async function uploadPhotos(postId, files, alt, msg){
     var ok = 0, errors = [];
     for (var i = 0; i < files.length; i++) {
-      setMsg(msg, (i + 1) + ' / ' + files.length + ' 枚目を送信中…');
+      setMsg(msg, 'Uploading ' + (i + 1) + ' / ' + files.length + '…');
       try {
         var fd = new FormData();
         fd.append('post_id', postId);
@@ -127,8 +127,8 @@
     return { ok: ok, errors: errors };
   }
   function resultText(r){
-    var t = r.ok + ' 枚アップロードしました';
-    if (r.errors.length) t += '\n失敗 ' + r.errors.length + ' 枚\n' + r.errors.join('\n');
+    var t = r.ok + (r.ok === 1 ? ' photo' : ' photos') + ' uploaded.';
+    if (r.errors.length) t += '\nFailed: ' + r.errors.length + '\n' + r.errors.join('\n');
     return t;
   }
 
@@ -160,7 +160,7 @@
     var files = Array.from(form.files.files);
     if (!files.length) return;
     run(async function(){
-      setMsg(msg, '投稿を作成中…');
+      setMsg(msg, 'Creating post…');
       var post = (await action('create_post', {
         title: form.title.value, event_date: form.event_date.value, caption: form.caption.value
       })).post;
@@ -168,7 +168,7 @@
       if (r.ok === 0) {
         // 写真が1枚も入らなかったら空の投稿は消しておく
         try { await action('delete_post', { id: post.id }); } catch (_) {}
-        setMsg(msg, '投稿できませんでした\n' + r.errors.join('\n'), true);
+        setMsg(msg, 'Could not create the post.\n' + r.errors.join('\n'), true);
         return;
       }
       setMsg(msg, resultText(r), r.errors.length > 0);
@@ -195,7 +195,7 @@
       .order('sort_order', { ascending: true, referencedTable: 'photos' })
       .limit(1000);
     var ul = $('post-list');
-    if (res.error) { ul.innerHTML = ''; ul.appendChild(el('li', 'admin-empty', '読み込みに失敗しました')); return; }
+    if (res.error) { ul.innerHTML = ''; ul.appendChild(el('li', 'admin-empty', 'Failed to load.')); return; }
     posts = res.data;
     renderPosts();
     if (editing) {
@@ -207,7 +207,7 @@
   function renderPosts(){
     var ul = $('post-list');
     ul.innerHTML = '';
-    if (!posts.length) { ul.appendChild(el('li', 'admin-empty', 'まだ投稿はありません')); return; }
+    if (!posts.length) { ul.appendChild(el('li', 'admin-empty', 'No posts yet.')); return; }
     posts.forEach(function(p, i){
       var li = el('li');
       if (editing && editing.id === p.id) li.classList.add('is-editing');
@@ -218,14 +218,14 @@
       info.append(
         el('time', null, fmtDate(p.event_date)),
         el('div', 't', p.title),
-        el('small', null, '写真 ' + p.photos.length + ' 枚')
+        el('small', null, p.photos.length + (p.photos.length === 1 ? ' photo' : ' photos'))
       );
       var btns = el('div', 'admin-btns');
       btns.append(
         button('↑', 'admin-btn', function(){ movePost(i, -1); }, i === 0),
         button('↓', 'admin-btn', function(){ movePost(i, 1); }, i === posts.length - 1),
-        button('編集', 'admin-btn', function(){ openEdit(p); }),
-        button('削除', 'admin-btn admin-danger', function(){ deletePost(p); })
+        button('Edit', 'admin-btn', function(){ openEdit(p); }),
+        button('Delete', 'admin-btn admin-danger', function(){ deletePost(p); })
       );
       li.append(thumb, info, btns);
       ul.appendChild(li);
@@ -249,7 +249,7 @@
   }
 
   function deletePost(p){
-    if (!confirm('投稿「' + p.title + '」（' + fmtDate(p.event_date) + '・写真' + p.photos.length + '枚）を削除しますか？\n写真もすべて消え、元に戻せません。')) return;
+    if (!confirm('Delete "' + p.title + '" (' + fmtDate(p.event_date) + ', ' + p.photos.length + ' photos)?\nAll photos in this post will be deleted. This cannot be undone.')) return;
     run(async function(){
       await action('delete_post', { id: p.id });
       if (editing && editing.id === p.id) closeEdit();
@@ -284,11 +284,11 @@
     if (!editing) return;
     var f = this, msg = $('edit-msg');
     run(async function(){
-      setMsg(msg, '保存中…');
+      setMsg(msg, 'Saving…');
       await action('update_post', {
         id: editing.id, title: f.title.value, event_date: f.event_date.value, caption: f.caption.value
       });
-      setMsg(msg, '保存しました');
+      setMsg(msg, 'Saved.');
       await loadPosts();
     });
   });
@@ -297,7 +297,7 @@
     var ul = $('edit-photos');
     ul.innerHTML = '';
     var list = editing.photos;
-    if (!list.length) { ul.appendChild(el('li', 'admin-empty', '写真がありません。下から追加してください')); return; }
+    if (!list.length) { ul.appendChild(el('li', 'admin-empty', 'No photos. Add some below.')); return; }
     list.forEach(function(ph, i){
       var li = el('li');
       var img = el('img'); img.src = imgUrl(ph.storage_path); img.alt = ''; img.loading = 'lazy';
@@ -306,7 +306,7 @@
       btns.append(
         button('←', 'admin-btn', function(){ movePhoto(i, -1); }, i === 0),
         button('→', 'admin-btn', function(){ movePhoto(i, 1); }, i === list.length - 1),
-        button('削除', 'admin-btn admin-danger', function(){ deletePhoto(ph); })
+        button('Delete', 'admin-btn admin-danger', function(){ deletePhoto(ph); })
       );
       li.append(img, no, btns);
       ul.appendChild(li);
@@ -330,7 +330,7 @@
   }
 
   function deletePhoto(ph){
-    if (!confirm('この写真を削除しますか？元に戻せません。')) return;
+    if (!confirm('Delete this photo? This cannot be undone.')) return;
     run(async function(){
       await action('delete_photo', { id: ph.id });
       await loadPosts();
