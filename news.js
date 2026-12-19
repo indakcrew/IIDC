@@ -31,6 +31,15 @@
     ul.appendChild(li);
   }
 
+  // 写真が読み込まれるまで、入れ物を光らせておく
+  function watchLoad(img, box){
+    box.classList.add('is-loading');
+    function done(){ box.classList.remove('is-loading'); }
+    img.addEventListener('load', done);
+    img.addEventListener('error', done);
+    if (img.complete && img.naturalWidth) done();
+  }
+
   // textContent で組み立てる（HTMLとして解釈させない = XSS対策）
   function buildCard(p){
     var li = document.createElement('li');
@@ -45,6 +54,7 @@
       img.alt = cover.alt || p.title;
       img.loading = 'lazy'; img.decoding = 'async';
       thumb.appendChild(img);
+      watchLoad(img, thumb);
     }
     var time = document.createElement('time');
     time.dateTime = p.event_date;
@@ -148,6 +158,7 @@
       img.src = url; img.alt = ph.alt || p.title; img.loading = 'lazy'; img.decoding = 'async';
       if (ph.width && ph.height) { img.width = ph.width; img.height = ph.height; }
       a.appendChild(img);
+      watchLoad(img, a);
       li.appendChild(a);
       gallery.appendChild(li);
     });
