@@ -172,10 +172,19 @@
         return;
       }
       setMsg(msg, resultText(r), r.errors.length > 0);
-      form.title.value = ''; form.caption.value = ''; form.alt.value = '';
+      // タイトル・日付・説明・代替テキストは残す（同じ出来事の続きを投稿しやすく）
       resetFiles(form);
       await loadPosts();
     });
+  });
+
+  // 入力欄を空にする（「入力をクリア」ボタン）
+  $('create-clear').addEventListener('click', function(){
+    var f = $('create-form');
+    f.title.value = ''; f.caption.value = ''; f.alt.value = '';
+    f.event_date.value = todayJst();
+    resetFiles(f);
+    setMsg($('create-msg'), '');
   });
 
   // ---------- 投稿一覧 ----------

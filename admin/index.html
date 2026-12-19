@@ -58,7 +58,11 @@
           <small>選んだ順に並びます（1枚目がカバー）。長辺2048pxに縮小して送信、位置情報などはサーバー側で削除されます</small>
         </label>
         <ul class="admin-preview" data-preview></ul>
-        <button class="btn" type="submit">投稿する</button>
+        <div class="admin-actions">
+          <button class="btn" type="submit">投稿する</button>
+          <button class="btn btn-ghost" type="button" id="create-clear">入力をクリア</button>
+        </div>
+        <small class="admin-note-inline">投稿後もタイトル・日付・説明は残ります。別の出来事を投稿するときは「入力をクリア」を押してください</small>
         <p class="form-msg" id="create-msg" role="status"></p>
       </form>
     </div>
