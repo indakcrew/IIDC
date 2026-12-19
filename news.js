@@ -24,6 +24,7 @@
   }
   function message(ul, text){
     ul.innerHTML = '';
+    ul.removeAttribute('aria-busy');
     var li = document.createElement('li');
     li.className = 'news-empty';
     li.textContent = text;
@@ -74,19 +75,21 @@
         .range(from, to);
       if (ym) q = q.gte('event_date', ym + '-01').lt('event_date', nextMonthStart(ym));
       var res = await q;
-      if (res.error) { console.error(res.error); message(ul, '読み込みに失敗しました'); return; }
+      if (res.error) { console.error(res.error); message(ul, 'Failed to load. Please try again later.'); return; }
       all = all.concat(res.data);
       if (res.data.length < to - from + 1) break; // 最後まで取れた
     }
 
-    if (!all.length) { message(ul, ym ? 'この期間の投稿はありません' : 'まだ投稿はありません'); return; }
+    if (!all.length) { message(ul, ym ? 'No posts in this period.' : 'No posts yet.'); return; }
     ul.innerHTML = '';
+    ul.removeAttribute('aria-busy');
     all.forEach(function(p){ ul.appendChild(buildCard(p)); });
   }
 
   async function renderArchive(ul){
     var res = await sb.from('post_archive').select('ym,count');
-    if (res.error) { console.error(res.error); return; }
+    ul.removeAttribute('aria-busy');
+    if (res.error) { console.error(res.error); ul.innerHTML = ''; return; }
     var ym = currentYm();
     ul.innerHTML = '';
     [{ ym: null, label: 'ALL' }].concat(res.data.map(function(r){
@@ -108,14 +111,19 @@
     var capEl = box.querySelector('[data-post-caption]');
     var gallery = box.querySelector('[data-post-gallery]');
     var id = param('id');
-    if (!id || !UUID.test(id)) { message(gallery, 'Post not found.'); return; }
+    function notFound(){
+      titleEl.textContent = 'NEWS';
+      dateEl.textContent = '';
+      message(gallery, 'Post not found.');
+    }
+    if (!id || !UUID.test(id)) { notFound(); return; }
 
     var res = await sb.from('posts')
       .select('id,title,event_date,caption,photos(id,storage_path,alt,sort_order)')
       .eq('id', id)
       .order('sort_order', { ascending: true, referencedTable: 'photos' })
       .maybeSingle();
-    if (res.error || !res.data) { message(gallery, 'Post not found.'); return; }
+    if (res.error || !res.data) { notFound(); return; }
 
     var p = res.data;
     document.title = p.title + ' | IIDC';
@@ -129,6 +137,7 @@
     if (back) back.href = 'news.html?ym=' + p.event_date.slice(0, 7) + '#news';
 
     gallery.innerHTML = '';
+    gallery.removeAttribute('aria-busy');
     if (!p.photos.length) { message(gallery, 'No photos yet.'); return; }
     p.photos.forEach(function(ph){
       var li = document.createElement('li');
@@ -147,7 +156,7 @@
   var label = document.querySelector('[data-archive-label]');
   if (label) {
     var ym = currentYm();
-    label.textContent = ym ? fmtYm(ym) + ' の投稿' : '';
+    label.textContent = ym ? 'Posts from ' + fmtYm(ym) : '';
     label.hidden = !ym;
   }
   document.querySelectorAll('ul[data-posts]').forEach(renderList);

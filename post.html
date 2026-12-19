@@ -6,6 +6,7 @@
     <title>IIDC</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="skeleton.css">
 </head>
 <body>
 <header class="site-header">
@@ -27,11 +28,13 @@
     <section id="post" data-post-detail>
         <div class="wrap">
             <p class="post-back"><a href="news.html#news" data-post-back>&larr; NEWS</a></p>
-            <h2 data-post-title>NEWS</h2>
-            <time class="post-date" data-post-date></time>
+            <h2 data-post-title><span class="sk sk-title" aria-hidden="true"></span><span class="sr-only">Loading…</span></h2>
+            <time class="post-date" data-post-date><span class="sk sk-date" aria-hidden="true"></span></time>
             <p class="post-caption" data-post-caption hidden></p>
-            <ul class="post-gallery" data-post-gallery>
-                <li class="news-empty">Loading…</li>
+            <ul class="post-gallery" data-post-gallery aria-busy="true">
+                <li class="news-skeleton" aria-hidden="true"><span class="sk sk-photo"></span></li>
+                <li class="news-skeleton" aria-hidden="true"><span class="sk sk-photo"></span></li>
+                <li class="news-skeleton" aria-hidden="true"><span class="sk sk-photo"></span></li>
             </ul>
         </div>
     </section>

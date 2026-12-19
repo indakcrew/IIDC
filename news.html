@@ -6,6 +6,7 @@
     <title>IIDC</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="skeleton.css">
 </head>
 <body>
 <header class="site-header">
@@ -31,13 +32,21 @@
             <div class="news-layout">
                 <div class="news-main">
                     <!-- 全件表示。ARCHIVE で ?ym=2026-11 を付けるとその月だけ。クリックで投稿ページへ -->
-                    <ul class="news-grid" data-posts data-archive>
-                        <li class="news-empty">読み込み中…</li>
+                    <ul class="news-grid" data-posts data-archive aria-busy="true">
+                        <li class="sr-only">Loading…</li>
+                        <li class="news-skeleton" aria-hidden="true"><span class="sk sk-thumb"></span><span class="sk sk-line sk-short"></span><span class="sk sk-line sk-long"></span></li>
+                        <li class="news-skeleton" aria-hidden="true"><span class="sk sk-thumb"></span><span class="sk sk-line sk-short"></span><span class="sk sk-line sk-long"></span></li>
+                        <li class="news-skeleton" aria-hidden="true"><span class="sk sk-thumb"></span><span class="sk sk-line sk-short"></span><span class="sk sk-line sk-long"></span></li>
+                        <li class="news-skeleton" aria-hidden="true"><span class="sk sk-thumb"></span><span class="sk sk-line sk-short"></span><span class="sk sk-line sk-long"></span></li>
                     </ul>
                 </div>
                 <aside class="news-side">
                     <h3>ARCHIVE</h3>
-                    <ul data-post-archive></ul>
+                    <ul data-post-archive aria-busy="true">
+                        <li aria-hidden="true"><span class="sk sk-line sk-archive"></span></li>
+                        <li aria-hidden="true"><span class="sk sk-line sk-archive"></span></li>
+                        <li aria-hidden="true"><span class="sk sk-line sk-archive"></span></li>
+                    </ul>
                 </aside>
             </div>
         </div>
