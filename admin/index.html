@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>IIDC 管理画面</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="../index.html">IIDC <span>ADMIN</span></a>
+    <button class="menu-btn admin-logout" id="logout-btn" type="button" hidden>LOGOUT</button>
+  </div>
+</header>
+
+<main>
+  <!-- ログイン -->
+  <section id="login-view" hidden>
+    <div class="wrap">
+      <h2>LOGIN</h2>
+      <form id="login-form" class="admin-form admin-login">
+        <label>メールアドレス
+          <input type="email" name="email" autocomplete="username" required>
+        </label>
+        <label>パスワード
+          <input type="password" name="password" autocomplete="current-password" required>
+        </label>
+        <button class="btn" type="submit">ログイン</button>
+        <p class="form-msg" id="login-msg" role="status"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- 新規投稿 -->
+  <section id="create-view" hidden>
+    <div class="wrap">
+      <h2>NEW POST</h2>
+      <form id="create-form" class="admin-form">
+        <label>タイトル <em>必須</em>
+          <input type="text" name="title" maxlength="100" required placeholder="例：29th Philippine Festival Tokyo">
+        </label>
+        <label>日付 <em>必須</em>
+          <input type="date" name="event_date" required>
+          <small>この日付の「年月」で NEWS のアーカイブに分類されます</small>
+        </label>
+        <label>説明 <span>任意</span>
+          <textarea name="caption" maxlength="1000" rows="3"></textarea>
+        </label>
+        <label>写真の代替テキスト <span>任意</span>
+          <input type="text" name="alt" maxlength="150" placeholder="空欄ならタイトルを使用">
+        </label>
+        <label>写真 <em>必須・複数可</em>
+          <input type="file" name="files" accept="image/*" multiple required>
+          <small>選んだ順に並びます（1枚目がカバー）。長辺2048pxに縮小して送信、位置情報などはサーバー側で削除されます</small>
+        </label>
+        <ul class="admin-preview" data-preview></ul>
+        <button class="btn" type="submit">投稿する</button>
+        <p class="form-msg" id="create-msg" role="status"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- 投稿の編集（一覧の「編集」で開く） -->
+  <section id="edit-view" hidden style="padding-top:0">
+    <div class="wrap">
+      <h2>EDIT</h2>
+      <form id="edit-form" class="admin-form">
+        <label>タイトル <em>必須</em>
+          <input type="text" name="title" maxlength="100" required>
+        </label>
+        <label>日付 <em>必須</em>
+          <input type="date" name="event_date" required>
+        </label>
+        <label>説明 <span>任意</span>
+          <textarea name="caption" maxlength="1000" rows="3"></textarea>
+        </label>
+        <div class="admin-actions">
+          <button class="btn" type="submit">保存</button>
+          <button class="btn btn-ghost" type="button" id="edit-close">閉じる</button>
+        </div>
+        <p class="form-msg" id="edit-msg" role="status"></p>
+      </form>
+
+      <h3 class="admin-month">写真の並び順 <small>（左上が1枚目・カバー）</small></h3>
+      <ul class="admin-photos" id="edit-photos"></ul>
+
+      <form id="add-form" class="admin-form admin-add">
+        <label>写真を追加 <span>複数可</span>
+          <input type="file" name="files" accept="image/*" multiple required>
+        </label>
+        <label>代替テキスト <span>任意</span>
+          <input type="text" name="alt" maxlength="150" placeholder="空欄ならタイトルを使用">
+        </label>
+        <ul class="admin-preview" data-preview></ul>
+        <button class="btn" type="submit">追加</button>
+        <p class="form-msg" id="add-msg" role="status"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- 投稿一覧 -->
+  <section id="list-view" hidden style="padding-top:0">
+    <div class="wrap">
+      <h2>POSTS</h2>
+      <p class="admin-note">↑↓ で NEWS に表示する順番を変えられます（上ほど先に表示）</p>
+      <ul class="admin-list" id="post-list"></ul>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

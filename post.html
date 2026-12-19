@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IIDC</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+     <a class="logo" href="index.html#home">IIDC</a>
+    <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="gnav">MENU</button>
+    <nav class="gnav" id="gnav" aria-label="メインメニュー">
+      <ul>
+        <li><a href="index.html#home">HOME</a></li>
+        <li><a href="news.html#news">NEWS</a></li>
+        <li><a href="about.html#about">ABOUT</a></li>
+        <li><a href="about.html#schedule">SCHEDULE</a></li>
+        <li><a href="about.html#access">CONTACT</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main>
+    <section id="post" data-post-detail>
+        <div class="wrap">
+            <p class="post-back"><a href="news.html#news" data-post-back>&larr; NEWS</a></p>
+            <h2 data-post-title>NEWS</h2>
+            <time class="post-date" data-post-date></time>
+            <p class="post-caption" data-post-caption hidden></p>
+            <ul class="post-gallery" data-post-gallery>
+                <li class="news-empty">読み込み中…</li>
+            </ul>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="logo" href="index.html#home">IIDC</a>
+    <ul class="fnav">
+      <li><a href="index.html#home">HOME</a></li>
+      <li><a href="">お問い合わせ</a></li>
+      <li><a href="">プライバシーポリシー</a></li>
+    </ul>
+    <div class="sns">
+      <!-- <a href="#home" aria-label="Facebook">Facebook</a> -->
+      <!-- <a href="#home" aria-label="Instagram">ig</a> -->
+    </div>
+    <p class="copy">© 2026 IIDC. ALL RIGHTS RESERVED.</p>
+  </div>
+</footer>
+<a class="pagetop" href="#post" aria-label="ページトップへ">↑</a>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="script.js"></script>
+<script src="news.js"></script>
+</body>
+</html>

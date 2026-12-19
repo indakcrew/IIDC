@@ -27,21 +27,17 @@
     <section id="news">
         <div class="wrap">
             <h2>NEWS &amp; PHOTOS</h2>
+            <p class="archive-label" data-archive-label hidden></p>
             <div class="news-layout">
                 <div class="news-main">
-                    <ul class="news-grid">
-                        <li><a href="#"><div class="thumb"><img src="photos/photo_1.jpg" alt="Festival"></div><time>2026.11.29</time><span class="t">29th Philippine Festival Tokyo</span></a></li>
-                        <li><a href="#"><div class="thumb"><img src="photos/photo_3.jpg" alt="Festival"></div><time>2026.11.29</time><span class="t">29th Philippine Festival Tokyo</span></a></li>
-                        <li><a href="#"><div class="thumb"><img src="photos/photo_4.jpg" alt="Festival"></div><time>2017.04.02</time><span class="t">観桜苑 桜まつり</span></a></li>
-                        <li><a href="#"><div class="thumb"><img src="photos/photo_2.jpg" alt="Festival"></div><time>2017.04.02</time><span class="t">観桜苑 桜まつり</span></a></li>
+                    <!-- 全件表示。ARCHIVE で ?ym=2026-11 を付けるとその月だけ。クリックで投稿ページへ -->
+                    <ul class="news-grid" data-posts data-archive>
+                        <li class="news-empty">読み込み中…</li>
                     </ul>
                 </div>
                 <aside class="news-side">
                     <h3>ARCHIVE</h3>
-                    <ul>
-                        <li><a href="#">2026.11</a></li>
-                        <li><a href="#">2017.04</a></li>
-                    </ul>
+                    <ul data-post-archive></ul>
                 </aside>
             </div>
         </div>
@@ -69,6 +65,9 @@
 
 
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <script src="script.js"></script>
+<script src="news.js"></script>
 </body>
 </html>

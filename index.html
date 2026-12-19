@@ -54,13 +54,9 @@
   <section id="sub-news" style="padding-top:0">
     <div class="wrap">
       <h2>NEWS &amp; PHOTOS</h2>
-      <ul class="news-grid">
-          <li><a href="news.html#news"><div class="thumb"><img src="photos/photo_1.jpg" alt="Festival"></div><time>2026.11.29</time><span class="t">29th Philippine Festival Tokyo</span></a></li>
-          <li><a href="news.html#news"><div class="thumb"><img src="photos/photo_3.jpg" alt="Festival"></div><time>2026.11.29</time><span class="t">29th Philippine Festival Tokyo</span></a></li>
-          <li><a href="news.html#news"><div class="thumb"><img src="photos/photo_4.jpg" alt="Festival"></div><time>2017.04.02</time><span class="t">観桜苑 桜まつり</span></a></li>
-          <li><a href="news.html#news"><div class="thumb"><img src="photos/photo_2.jpg" alt="Festival"></div><time>2017.04.02</time><span class="t">観桜苑 桜まつり</span></a></li>
-          <!-- <li><a href="news.html#news"><div class="thumb"></div><time>2026.10.20</time><span class="t">お知らせのタイトル</span></a></li> -->
-          <!-- <li><a href="#news"><div class="thumb"></div><time>2026.10.01</time><span class="t">お知らせのタイトル</span></a></li> -->
+      <!-- Supabase から最新4件の投稿を表示 -->
+      <ul class="news-grid" data-posts data-limit="4">
+          <li class="news-empty">読み込み中…</li>
       </ul>
       <p class="more"><a class="btn" href="news.html#news">MORE</a></p>
     </div>
@@ -84,6 +80,9 @@
 </footer>
 <a class="pagetop" href="#home" aria-label="ページトップへ">↑</a>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <script src="script.js"></script>
+<script src="news.js"></script>
 </body>
 </html>

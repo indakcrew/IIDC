@@ -1,0 +1,229 @@
+/* 管理画面専用 */
+.admin-logout{ display:block }
+.is-busy{ cursor:progress }
+.is-busy button{ pointer-events:none; opacity:.6 }
+
+.admin-form{
+    display:grid;
+    gap:18px;
+    max-width:640px
+}
+.admin-login{ max-width:400px }
+.admin-add{
+    margin-top:24px;
+    padding-top:24px;
+    border-top:1px solid var(--line)
+}
+.admin-form label{
+    display:grid;
+    gap:6px;
+    font-weight:500;
+    font-size:14px
+}
+.admin-form em,
+.admin-form label > span{
+    font-style:normal;
+    font-size:11px;
+    color:var(--muted);
+    font-weight:400
+}
+.admin-form em{ color:var(--accent) }
+.admin-form small,
+.admin-note,
+.admin-month small{
+    color:var(--muted);
+    font-size:12px;
+    font-weight:400;
+    letter-spacing:0
+}
+.admin-note{ margin:-12px 0 16px }
+.admin-form input[type="text"],
+.admin-form input[type="email"],
+.admin-form input[type="password"],
+.admin-form input[type="date"],
+.admin-form textarea{
+    font:inherit;
+    font-weight:400;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:4px;
+    background:var(--surface);
+    color:var(--ink)
+}
+.admin-form input:focus-visible,
+.admin-form textarea:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:1px
+}
+.admin-form .btn{
+    justify-self:start;
+    background:none;
+    color:var(--ink);
+    cursor:pointer
+}
+.admin-form .btn:hover{
+    background:var(--ink);
+    color:var(--bg)
+}
+.btn-ghost{ border-color:var(--line) !important }
+.admin-actions{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap
+}
+.form-msg{
+    margin:0;
+    font-size:13px;
+    min-height:1.5em;
+    white-space:pre-line
+}
+.form-msg.error{ color:var(--accent) }
+
+.admin-preview{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(90px,1fr));
+    gap:8px;
+    list-style:none;
+    margin:0;
+    padding:0
+}
+.admin-preview:empty{ display:none }
+.admin-preview img{
+    width:100%;
+    aspect-ratio:1;
+    object-fit:cover;
+    border-radius:4px;
+    display:block
+}
+
+/* ボタン */
+.admin-btns{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap
+}
+.admin-btn{
+    background:var(--surface);
+    border:1px solid var(--line);
+    color:var(--ink);
+    border-radius:4px;
+    min-width:36px;
+    padding:6px 10px;
+    font-size:12px;
+    cursor:pointer
+}
+.admin-btn:hover:not(:disabled){
+    border-color:var(--ink)
+}
+.admin-btn:disabled{
+    opacity:.3;
+    cursor:default
+}
+.admin-danger{ color:var(--muted) }
+.admin-danger:hover:not(:disabled){
+    border-color:var(--accent);
+    color:var(--accent)
+}
+.admin-empty{
+    color:var(--muted);
+    font-size:13px;
+    list-style:none
+}
+
+/* 投稿一覧 */
+.admin-list{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:grid;
+    gap:8px
+}
+.admin-list li:not(.admin-empty){
+    display:grid;
+    grid-template-columns:80px minmax(0,1fr) auto;
+    gap:12px;
+    align-items:center;
+    padding:8px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:4px
+}
+.admin-list li.is-editing{ border-color:var(--accent) }
+.admin-thumb{
+    width:80px;
+    height:54px;
+    border-radius:2px;
+    background:var(--line);
+    overflow:hidden
+}
+.admin-thumb img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block
+}
+.admin-info time{
+    display:block;
+    font:500 12px var(--f-display);
+    color:var(--muted)
+}
+.admin-info .t{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    font-weight:500
+}
+.admin-info small{
+    color:var(--muted);
+    font-size:11px
+}
+@media (max-width:600px){
+    .admin-list li:not(.admin-empty){
+        grid-template-columns:64px minmax(0,1fr)
+    }
+    .admin-thumb{ width:64px; height:44px }
+    .admin-list .admin-btns{ grid-column:1/-1 }
+}
+
+/* 編集：写真の並び */
+.admin-month{
+    font:700 14px/1 var(--f-display);
+    letter-spacing:.16em;
+    margin:32px 0 12px
+}
+.admin-photos{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+    gap:12px
+}
+.admin-photos li:not(.admin-empty){
+    position:relative;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:6px;
+    display:grid;
+    gap:6px
+}
+.admin-photos img{
+    width:100%;
+    aspect-ratio:3/2;
+    object-fit:cover;
+    border-radius:2px;
+    display:block
+}
+.admin-no{
+    position:absolute;
+    top:10px;
+    left:10px;
+    background:var(--ink);
+    color:var(--bg);
+    font:700 10px/1 var(--f-display);
+    letter-spacing:.1em;
+    padding:4px 6px;
+    border-radius:2px
+}
+.admin-photos .admin-btns{ justify-content:space-between }

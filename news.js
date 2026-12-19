@@ -1,0 +1,156 @@
+// NEWS & PHOTOS を Supabase から読み込んで表示する（閲覧専用）
+//  ul[data-posts]        … 投稿カード一覧（data-limit / data-archive）
+//  ul[data-post-archive] … 年月アーカイブ
+//  [data-post-detail]    … 投稿ページ（post.html?id=...）
+(function(){
+  var cfg = window.IIDC_CONFIG;
+  if (!cfg || !window.supabase) return;
+  var sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);
+  var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  function imgUrl(path){ return sb.storage.from(cfg.bucket).getPublicUrl(path).data.publicUrl; }
+  function fmtDate(d){ return d.replace(/-/g, '.'); }
+  function fmtYm(ym){ return ym.replace('-', '.'); }
+  function param(name){ return new URLSearchParams(location.search).get(name); }
+
+  function currentYm(){
+    var ym = param('ym');
+    return ym && /^\d{4}-(0[1-9]|1[0-2])$/.test(ym) ? ym : null;
+  }
+  function nextMonthStart(ym){
+    var y = +ym.slice(0, 4), m = +ym.slice(5, 7);
+    if (m === 12) { y++; m = 1; } else { m++; }
+    return y + '-' + String(m).padStart(2, '0') + '-01';
+  }
+  function message(ul, text){
+    ul.innerHTML = '';
+    var li = document.createElement('li');
+    li.className = 'news-empty';
+    li.textContent = text;
+    ul.appendChild(li);
+  }
+
+  // textContent で組み立てる（HTMLとして解釈させない = XSS対策）
+  function buildCard(p){
+    var li = document.createElement('li');
+    var a = document.createElement('a');
+    a.href = 'post.html?id=' + p.id;
+    var thumb = document.createElement('div');
+    thumb.className = 'thumb';
+    var cover = p.photos && p.photos[0];
+    if (cover) {
+      var img = document.createElement('img');
+      img.src = imgUrl(cover.storage_path);
+      img.alt = cover.alt || p.title;
+      img.loading = 'lazy'; img.decoding = 'async';
+      thumb.appendChild(img);
+    }
+    var time = document.createElement('time');
+    time.dateTime = p.event_date;
+    time.textContent = fmtDate(p.event_date);
+    var t = document.createElement('span');
+    t.className = 't';
+    t.textContent = p.title;
+    a.append(thumb, time, t);
+    li.appendChild(a);
+    return li;
+  }
+
+  // data-limit あり … その件数だけ（HOME は最新4件）
+  // data-limit なし … 全件（1000件ずつ取得）
+  // data-archive    … ?ym=YYYY-MM があればその月だけ
+  async function renderList(ul){
+    var limit = ul.dataset.limit ? Math.max(1, +ul.dataset.limit) : Infinity;
+    var ym = ul.hasAttribute('data-archive') ? currentYm() : null;
+    var PAGE = 1000, all = [];
+
+    while (all.length < limit) {
+      var from = all.length, to = Math.min(from + PAGE, limit) - 1;
+      var q = sb.from('posts')
+        .select('id,title,event_date,photos(storage_path,alt,sort_order)')
+        .order('sort_order', { ascending: false })
+        .order('sort_order', { ascending: true, referencedTable: 'photos' })
+        .limit(1, { referencedTable: 'photos' })   // カバー写真だけ取得
+        .range(from, to);
+      if (ym) q = q.gte('event_date', ym + '-01').lt('event_date', nextMonthStart(ym));
+      var res = await q;
+      if (res.error) { console.error(res.error); message(ul, '読み込みに失敗しました'); return; }
+      all = all.concat(res.data);
+      if (res.data.length < to - from + 1) break; // 最後まで取れた
+    }
+
+    if (!all.length) { message(ul, ym ? 'この期間の投稿はありません' : 'まだ投稿はありません'); return; }
+    ul.innerHTML = '';
+    all.forEach(function(p){ ul.appendChild(buildCard(p)); });
+  }
+
+  async function renderArchive(ul){
+    var res = await sb.from('post_archive').select('ym,count');
+    if (res.error) { console.error(res.error); return; }
+    var ym = currentYm();
+    ul.innerHTML = '';
+    [{ ym: null, label: 'ALL' }].concat(res.data.map(function(r){
+      return { ym: r.ym, label: fmtYm(r.ym) + ' (' + r.count + ')' };
+    })).forEach(function(item){
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = item.ym ? 'news.html?ym=' + item.ym + '#news' : 'news.html#news';
+      a.textContent = item.label;
+      if (item.ym === ym) a.setAttribute('aria-current', 'page');
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+  }
+
+  async function renderDetail(box){
+    var titleEl = box.querySelector('[data-post-title]');
+    var dateEl = box.querySelector('[data-post-date]');
+    var capEl = box.querySelector('[data-post-caption]');
+    var gallery = box.querySelector('[data-post-gallery]');
+    var id = param('id');
+    if (!id || !UUID.test(id)) { message(gallery, '投稿が見つかりません'); return; }
+
+    var res = await sb.from('posts')
+      .select('id,title,event_date,caption,photos(id,storage_path,alt,sort_order)')
+      .eq('id', id)
+      .order('sort_order', { ascending: true, referencedTable: 'photos' })
+      .maybeSingle();
+    if (res.error || !res.data) { message(gallery, '投稿が見つかりません'); return; }
+
+    var p = res.data;
+    document.title = p.title + ' | IIDC';
+    titleEl.textContent = p.title;
+    dateEl.dateTime = p.event_date;
+    dateEl.textContent = fmtDate(p.event_date);
+    capEl.textContent = p.caption || '';
+    capEl.hidden = !p.caption;
+
+    var back = box.querySelector('[data-post-back]');
+    if (back) back.href = 'news.html?ym=' + p.event_date.slice(0, 7) + '#news';
+
+    gallery.innerHTML = '';
+    if (!p.photos.length) { message(gallery, '写真はありません'); return; }
+    p.photos.forEach(function(ph){
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      var url = imgUrl(ph.storage_path);
+      a.href = url; a.target = '_blank'; a.rel = 'noopener';
+      var img = document.createElement('img');
+      img.src = url; img.alt = ph.alt || p.title; img.loading = 'lazy'; img.decoding = 'async';
+      if (ph.width && ph.height) { img.width = ph.width; img.height = ph.height; }
+      a.appendChild(img);
+      li.appendChild(a);
+      gallery.appendChild(li);
+    });
+  }
+
+  var label = document.querySelector('[data-archive-label]');
+  if (label) {
+    var ym = currentYm();
+    label.textContent = ym ? fmtYm(ym) + ' の投稿' : '';
+    label.hidden = !ym;
+  }
+  document.querySelectorAll('ul[data-posts]').forEach(renderList);
+  document.querySelectorAll('ul[data-post-archive]').forEach(renderArchive);
+  document.querySelectorAll('[data-post-detail]').forEach(renderDetail);
+})();

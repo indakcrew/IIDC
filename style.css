@@ -680,3 +680,65 @@ html{
         animation:none
     }
 }
+/* =========================================
+   Supabase 連携（NEWS）
+   ========================================= */
+.news-grid .news-empty{
+    grid-column:1/-1;
+    color:var(--muted);
+    font-size:13px
+}
+.archive-label{
+    margin:-12px 0 24px;
+    font:500 14px var(--f-display);
+    letter-spacing:.08em;
+    color:var(--accent)
+}
+.news-side a[aria-current]{
+    color:var(--accent)
+}
+
+/* post page */
+.post-back{
+    margin:0 0 12px;
+    font:500 12px var(--f-display);
+    letter-spacing:.1em
+}
+.post-back a{ color:var(--muted) }
+.post-back a:hover{ color:var(--accent) }
+#post h2{ margin-bottom:8px }
+.post-date{
+    display:block;
+    font:500 13px var(--f-display);
+    color:var(--muted);
+    letter-spacing:.08em;
+    margin-bottom:20px
+}
+.post-caption{
+    margin:0 0 28px;
+    white-space:pre-line;
+    max-width:720px
+}
+.post-gallery{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+    gap:16px
+}
+.post-gallery .news-empty{
+    grid-column:1/-1;
+    color:var(--muted);
+    font-size:13px
+}
+.post-gallery img{
+    display:block;
+    width:100%;
+    height:auto;
+    aspect-ratio:3/2;
+    object-fit:cover;
+    border-radius:4px;
+    background:var(--line)
+}
+.post-gallery a:hover img{ filter:brightness(1.08) }
